@@ -1,5 +1,7 @@
 # オンラインクリニック 予約・問診デモ（Laravel + React）
 
+[![tests](https://github.com/smartphone-pro/online-clinic-laravel-demo/actions/workflows/tests.yml/badge.svg)](https://github.com/smartphone-pro/online-clinic-laravel-demo/actions/workflows/tests.yml)
+
 オンラインクリニックの「予約 → 問診 → 医師側の確認」を想定した、Laravel の小規模デモです。
 患者と医師の2つの役割で、画面からひと通り操作できます。
 
