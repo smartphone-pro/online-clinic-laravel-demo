@@ -29,6 +29,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // 入力エラー時に問診の内容をセッション（old input）へ保存しない
+        $exceptions->dontFlash(['chief_complaint', 'allergies', 'current_medications']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

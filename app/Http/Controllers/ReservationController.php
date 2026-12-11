@@ -44,6 +44,7 @@ class ReservationController extends Controller
                 'status_label' => $reservation->status->label(),
                 'has_questionnaire' => (bool) $reservation->getAttribute('questionnaire_exists'),
                 'can_cancel' => $reservation->isBooked() && ! $reservation->timeSlot->hasStarted(),
+                'can_edit_questionnaire' => $reservation->isBooked() && ! $reservation->timeSlot->hasStarted(),
             ])->all(),
         ]);
     }

@@ -118,6 +118,18 @@ UNIQUE (active_time_slot_id)
 | 予約する（時刻を選ぶ） | POST /reservations | `BookReservation`。成功で予約一覧へ | `StoreReservationRequest`（枠 ID の形式・存在）。空き・開始前・時間の重なりは Action がロック後に判定 |
 | 予約一覧 | GET /reservations | 自分の予約。これからの予約を日時の近い順に上へ、それ以外を新しい順に下へ | 自分の予約だけを検索 |
 | 予約の取り消し | PATCH /reservations/{id}/cancel | `CancelReservation`。開始前の「予約済み」だけ | `ReservationPolicy::cancel`（他人の予約は 404） |
+| 問診（表示） | GET /reservations/{id}/questionnaire | 入力済みなら内容を表示。開始前の予約済みだけ編集可、それ以外は読み取り専用 | `ReservationPolicy::updateQuestionnaire`（他人の予約は 404） |
+| 問診（送信） | PUT /reservations/{id}/questionnaire | `SubmitQuestionnaire`。1予約1件で、再送信は上書き | `UpsertQuestionnaireRequest`（必須・文字数・選択肢）。開始後・取消・診察済みは Action が拒否 |
+
+### 問診の項目
+
+| 項目 | 必須 | 形式 | 保存 |
+|---|---|---|---|
+| 今日はどうされましたか | ○ | 1000文字まで | 暗号化 |
+| 症状はいつからですか | ○ | 今日から / 1週間以内 / 1か月以内 / 1か月より前から | 平文（選択肢） |
+| アレルギー | | 500文字まで | 暗号化 |
+| 服用中の薬 | | 500文字まで | 暗号化 |
+| 妊娠の可能性 | | 該当しない・答えない / いいえ / はい | 平文（真偽値） |
 
 ### 権限の考え方
 
@@ -128,6 +140,7 @@ UNIQUE (active_time_slot_id)
 
 ### ログ
 
-アプリのログには予約 ID・利用者 ID などの ID だけを書き、氏名や症状は書きません（例: `reservation.booked`）。
+アプリのログには予約 ID・利用者 ID などの ID だけを書き、氏名や症状は書きません（例: `reservation.booked`, `questionnaire.submitted`）。
+入力エラーで画面に戻すときも、問診の自由記述はセッション（old input）に保存しません（`bootstrap/app.php` の `dontFlash`）。
 
-（問診・医師側の画面は、それぞれの実装に合わせて追記）
+（医師側の画面は実装に合わせて追記）

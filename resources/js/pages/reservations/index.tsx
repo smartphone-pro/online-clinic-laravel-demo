@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cancel, index as reservationsIndex } from '@/routes/reservations';
+import { edit as questionnaireEdit } from '@/routes/reservations/questionnaire';
 import { index as slotsIndex } from '@/routes/slots';
 import type { PatientReservation, ReservationStatus } from '@/types';
 
@@ -79,6 +80,19 @@ export default function ReservationsIndex({
                                                 : '問診 未提出'}
                                         </Badge>
                                     )}
+                                    {reservation.status !== 'cancelled' &&
+                                        (reservation.can_edit_questionnaire ||
+                                            reservation.has_questionnaire) && (
+                                            <Button asChild variant="outline" size="sm">
+                                                <Link href={questionnaireEdit(reservation.id)}>
+                                                    {reservation.can_edit_questionnaire
+                                                        ? reservation.has_questionnaire
+                                                            ? '問診を修正'
+                                                            : '問診を入力'
+                                                        : '問診を見る'}
+                                                </Link>
+                                            </Button>
+                                        )}
                                     {reservation.can_cancel && (
                                         <Button
                                             variant="outline"

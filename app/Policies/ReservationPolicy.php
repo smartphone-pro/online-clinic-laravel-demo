@@ -18,6 +18,14 @@ class ReservationPolicy
         return $this->ownedByPatient($user, $reservation);
     }
 
+    /**
+     * 問診の表示・入力（本人のみ。状態による可否は SubmitQuestionnaire が判断）。
+     */
+    public function updateQuestionnaire(User $user, Reservation $reservation): Response
+    {
+        return $this->ownedByPatient($user, $reservation);
+    }
+
     private function ownedByPatient(User $user, Reservation $reservation): Response
     {
         return $user->isPatient() && $reservation->patient_id === $user->id
