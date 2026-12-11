@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\Reservation;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +35,14 @@ class AppServiceProvider extends ServiceProvider
     protected function configureDefaults(): void
     {
         Date::use(CarbonImmutable::class);
+
+        // 本番以外では N+1（遅延読み込み）や存在しない属性へのアクセスを例外にして早く気づけるようにする
+        Model::shouldBeStrict(! app()->isProduction());
+
+        // access_logs.subject_type にクラス名ではなく短い名前を保存する
+        Relation::morphMap([
+            'reservation' => Reservation::class,
+        ]);
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
