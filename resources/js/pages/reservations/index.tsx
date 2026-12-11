@@ -9,7 +9,10 @@ import { edit as questionnaireEdit } from '@/routes/reservations/questionnaire';
 import { index as slotsIndex } from '@/routes/slots';
 import type { PatientReservation, ReservationStatus } from '@/types';
 
-const statusVariant: Record<ReservationStatus, 'default' | 'secondary' | 'outline'> = {
+const statusVariant: Record<
+    ReservationStatus,
+    'default' | 'secondary' | 'outline'
+> = {
     booked: 'default',
     completed: 'secondary',
     cancelled: 'outline',
@@ -23,7 +26,11 @@ export default function ReservationsIndex({
     const { errors } = usePage().props;
 
     const cancelReservation = (reservation: PatientReservation) => {
-        if (!window.confirm(`${reservation.date} ${reservation.time} の予約を取り消しますか？`)) {
+        if (
+            !window.confirm(
+                `${reservation.date} ${reservation.time} の予約を取り消しますか？`,
+            )
+        ) {
             return;
         }
 
@@ -70,7 +77,11 @@ export default function ReservationsIndex({
                                     </p>
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <Badge variant={statusVariant[reservation.status]}>
+                                    <Badge
+                                        variant={
+                                            statusVariant[reservation.status]
+                                        }
+                                    >
                                         {reservation.status_label}
                                     </Badge>
                                     {reservation.status !== 'cancelled' && (
@@ -83,8 +94,16 @@ export default function ReservationsIndex({
                                     {reservation.status !== 'cancelled' &&
                                         (reservation.can_edit_questionnaire ||
                                             reservation.has_questionnaire) && (
-                                            <Button asChild variant="outline" size="sm">
-                                                <Link href={questionnaireEdit(reservation.id)}>
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                size="sm"
+                                            >
+                                                <Link
+                                                    href={questionnaireEdit(
+                                                        reservation.id,
+                                                    )}
+                                                >
                                                     {reservation.can_edit_questionnaire
                                                         ? reservation.has_questionnaire
                                                             ? '問診を修正'

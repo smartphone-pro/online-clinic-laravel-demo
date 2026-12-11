@@ -21,7 +21,10 @@ function Row({ label, value }: { label: string; value: string | null }) {
     );
 }
 
-export default function DoctorReservationShow({ reservation, questionnaire }: Props) {
+export default function DoctorReservationShow({
+    reservation,
+    questionnaire,
+}: Props) {
     const { errors } = usePage().props;
 
     const markCompleted = () => {
@@ -29,7 +32,11 @@ export default function DoctorReservationShow({ reservation, questionnaire }: Pr
             return;
         }
 
-        router.patch(complete.url(reservation.id), {}, { preserveScroll: true });
+        router.patch(
+            complete.url(reservation.id),
+            {},
+            { preserveScroll: true },
+        );
     };
 
     return (
@@ -42,7 +49,13 @@ export default function DoctorReservationShow({ reservation, questionnaire }: Pr
                         description={`${reservation.date} ${reservation.time}`}
                     />
                     <div className="flex items-center gap-2">
-                        <Badge variant={reservation.status === 'booked' ? 'default' : 'secondary'}>
+                        <Badge
+                            variant={
+                                reservation.status === 'booked'
+                                    ? 'default'
+                                    : 'secondary'
+                            }
+                        >
                             {reservation.status_label}
                         </Badge>
                         {reservation.can_complete && (
@@ -54,7 +67,10 @@ export default function DoctorReservationShow({ reservation, questionnaire }: Pr
                 </div>
 
                 {errors.reservation && (
-                    <AlertError title="変更できませんでした" errors={[errors.reservation]} />
+                    <AlertError
+                        title="変更できませんでした"
+                        errors={[errors.reservation]}
+                    />
                 )}
 
                 <Card>
@@ -64,15 +80,35 @@ export default function DoctorReservationShow({ reservation, questionnaire }: Pr
                     <CardContent>
                         {questionnaire ? (
                             <dl className="space-y-4">
-                                <Row label="今日はどうされましたか" value={questionnaire.chief_complaint} />
-                                <Row label="症状はいつからですか" value={questionnaire.symptom_onset} />
-                                <Row label="アレルギー" value={questionnaire.allergies} />
-                                <Row label="服用中の薬" value={questionnaire.current_medications} />
-                                <Row label="妊娠の可能性" value={questionnaire.is_pregnant} />
-                                <Row label="送信日時" value={questionnaire.submitted_at} />
+                                <Row
+                                    label="今日はどうされましたか"
+                                    value={questionnaire.chief_complaint}
+                                />
+                                <Row
+                                    label="症状はいつからですか"
+                                    value={questionnaire.symptom_onset}
+                                />
+                                <Row
+                                    label="アレルギー"
+                                    value={questionnaire.allergies}
+                                />
+                                <Row
+                                    label="服用中の薬"
+                                    value={questionnaire.current_medications}
+                                />
+                                <Row
+                                    label="妊娠の可能性"
+                                    value={questionnaire.is_pregnant}
+                                />
+                                <Row
+                                    label="送信日時"
+                                    value={questionnaire.submitted_at}
+                                />
                             </dl>
                         ) : (
-                            <p className="text-sm text-muted-foreground">問診はまだ提出されていません。</p>
+                            <p className="text-sm text-muted-foreground">
+                                問診はまだ提出されていません。
+                            </p>
                         )}
                     </CardContent>
                 </Card>

@@ -1,34 +1,43 @@
 services:
-  app:
-    build:
-      context: .
-      dockerfile: docker/Dockerfile
-    image: online-clinic-demo-app
-    ports:
-      # ホスト側ポートは APP_PORT で変更できる（既定 8000）
-      - "${APP_PORT:-8000}:8000"
-    # アプリの設定は .env（.env.example から生成）に集約する。
-    # ここで APP_ENV や DB_* を渡すと、テスト実行時に phpunit.xml の値より優先されてしまうため渡さない。
-    environment:
-      PHP_CLI_SERVER_WORKERS: 4
-    depends_on:
-      mysql:
-        condition: service_healthy
+    app:
+        build:
+            context: .
+            dockerfile: docker/Dockerfile
+        image: online-clinic-demo-app
+        ports:
+            # ホスト側ポートは APP_PORT で変更できる（既定 8000）
+            - '${APP_PORT:-8000}:8000'
+        # アプリの設定は .env（.env.example から生成）に集約する。
+        # ここで APP_ENV や DB_* を渡すと、テスト実行時に phpunit.xml の値より優先されてしまうため渡さない。
+        environment:
+            PHP_CLI_SERVER_WORKERS: 4
+        depends_on:
+            mysql:
+                condition: service_healthy
 
-  mysql:
-    build:
-      context: docker/mysql
-    image: online-clinic-demo-mysql
-    environment:
-      MYSQL_DATABASE: clinic
-      MYSQL_USER: clinic
-      MYSQL_PASSWORD: clinic
-      MYSQL_ROOT_PASSWORD: root
-    # デモ用途のためデータは永続化しない（コンテナを作り直すと初期状態に戻る）
-    tmpfs:
-      - /var/lib/mysql
-    healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uclinic", "-pclinic"]
-      interval: 3s
-      timeout: 3s
-      retries: 30
+    mysql:
+        build:
+            context: docker/mysql
+        image: online-clinic-demo-mysql
+        environment:
+            MYSQL_DATABASE: clinic
+            MYSQL_USER: clinic
+            MYSQL_PASSWORD: clinic
+            MYSQL_ROOT_PASSWORD: root
+        # デモ用途のためデータは永続化しない（コンテナを作り直すと初期状態に戻る）
+        tmpfs:
+            - /var/lib/mysql
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'mysqladmin',
+                    'ping',
+                    '-h',
+                    '127.0.0.1',
+                    '-uclinic',
+                    '-pclinic',
+                ]
+            interval: 3s
+            timeout: 3s
+            retries: 30

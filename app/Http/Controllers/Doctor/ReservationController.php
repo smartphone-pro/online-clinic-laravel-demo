@@ -24,14 +24,11 @@ class ReservationController extends Controller
     public function index(#[CurrentUser] User $doctor): Response
     {
         $reservations = Reservation::query()
-            ->assignedTo($doctor)
-            ->where('status', '!=', ReservationStatus::Cancelled->value)
-            ->whereHas('timeSlot', fn ($query) => $query->where('starts_at', '>=', today()))
+            ->forDoctorFrom($doctor, today())
+            ->where('reservations.status', '!=', ReservationStatus::Cancelled->value)
             ->with(['timeSlot', 'patient:id,name'])
             ->withExists('questionnaire')
-            ->get()
-            ->sortBy(fn (Reservation $reservation) => $reservation->timeSlot->starts_at)
-            ->values();
+            ->get();
 
         $days = $reservations
             ->groupBy(fn (Reservation $reservation) => $reservation->timeSlot->starts_at->toDateString())

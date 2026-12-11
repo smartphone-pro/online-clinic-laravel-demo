@@ -19,7 +19,11 @@ type Props = {
 const textareaClass =
     'border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:border-destructive flex min-h-24 w-full rounded-md border bg-transparent px-3 py-2 text-sm shadow-xs outline-none focus-visible:ring-[3px] disabled:opacity-60';
 
-const pregnancyOptions: { value: string; label: string; checked: (v: boolean | null) => boolean }[] = [
+const pregnancyOptions: {
+    value: string;
+    label: string;
+    checked: (v: boolean | null) => boolean;
+}[] = [
     { value: '', label: '該当しない・答えない', checked: (v) => v === null },
     { value: '0', label: 'いいえ', checked: (v) => v === false },
     { value: '1', label: 'はい', checked: (v) => v === true },
@@ -43,7 +47,10 @@ export default function QuestionnaireEdit({
                 />
 
                 {pageErrors.reservation && (
-                    <AlertError title="送信できませんでした" errors={[pageErrors.reservation]} />
+                    <AlertError
+                        title="送信できませんでした"
+                        errors={[pageErrors.reservation]}
+                    />
                 )}
 
                 {!editable && (
@@ -69,7 +76,10 @@ export default function QuestionnaireEdit({
                             className="space-y-6"
                         >
                             {({ processing, errors }) => (
-                                <fieldset disabled={!editable || processing} className="space-y-6">
+                                <fieldset
+                                    disabled={!editable || processing}
+                                    className="space-y-6"
+                                >
                                     <div className="grid gap-2">
                                         <Label htmlFor="chief_complaint">
                                             今日はどうされましたか（必須）
@@ -78,84 +88,129 @@ export default function QuestionnaireEdit({
                                             id="chief_complaint"
                                             name="chief_complaint"
                                             maxLength={1000}
-                                            defaultValue={questionnaire?.chief_complaint ?? ''}
+                                            defaultValue={
+                                                questionnaire?.chief_complaint ??
+                                                ''
+                                            }
                                             placeholder="例: 3日前から喉が痛く、熱が37.5度あります。"
                                             className={textareaClass}
-                                            aria-invalid={!!errors.chief_complaint}
+                                            aria-invalid={
+                                                !!errors.chief_complaint
+                                            }
                                         />
-                                        <InputError message={errors.chief_complaint} />
+                                        <InputError
+                                            message={errors.chief_complaint}
+                                        />
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label>症状はいつからですか（必須）</Label>
+                                        <Label>
+                                            症状はいつからですか（必須）
+                                        </Label>
                                         <div className="flex flex-wrap gap-4">
                                             {onsetOptions.map((option) => (
-                                                <label key={option.value} className="flex items-center gap-2 text-sm">
+                                                <label
+                                                    key={option.value}
+                                                    className="flex items-center gap-2 text-sm"
+                                                >
                                                     <input
                                                         type="radio"
                                                         name="symptom_onset"
                                                         value={option.value}
-                                                        defaultChecked={questionnaire?.symptom_onset === option.value}
+                                                        defaultChecked={
+                                                            questionnaire?.symptom_onset ===
+                                                            option.value
+                                                        }
                                                     />
                                                     {option.label}
                                                 </label>
                                             ))}
                                         </div>
-                                        <InputError message={errors.symptom_onset} />
+                                        <InputError
+                                            message={errors.symptom_onset}
+                                        />
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label htmlFor="allergies">アレルギー（食べ物・薬など）</Label>
+                                        <Label htmlFor="allergies">
+                                            アレルギー（食べ物・薬など）
+                                        </Label>
                                         <textarea
                                             id="allergies"
                                             name="allergies"
                                             maxLength={500}
-                                            defaultValue={questionnaire?.allergies ?? ''}
+                                            defaultValue={
+                                                questionnaire?.allergies ?? ''
+                                            }
                                             placeholder="なければ空欄で構いません"
                                             className={textareaClass}
                                         />
-                                        <InputError message={errors.allergies} />
+                                        <InputError
+                                            message={errors.allergies}
+                                        />
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label htmlFor="current_medications">服用中の薬</Label>
+                                        <Label htmlFor="current_medications">
+                                            服用中の薬
+                                        </Label>
                                         <textarea
                                             id="current_medications"
                                             name="current_medications"
                                             maxLength={500}
-                                            defaultValue={questionnaire?.current_medications ?? ''}
+                                            defaultValue={
+                                                questionnaire?.current_medications ??
+                                                ''
+                                            }
                                             placeholder="なければ空欄で構いません"
                                             className={textareaClass}
                                         />
-                                        <InputError message={errors.current_medications} />
+                                        <InputError
+                                            message={errors.current_medications}
+                                        />
                                     </div>
 
                                     <div className="grid gap-2">
                                         <Label>妊娠の可能性</Label>
                                         <div className="flex flex-wrap gap-4">
                                             {pregnancyOptions.map((option) => (
-                                                <label key={option.value} className="flex items-center gap-2 text-sm">
+                                                <label
+                                                    key={option.value}
+                                                    className="flex items-center gap-2 text-sm"
+                                                >
                                                     <input
                                                         type="radio"
                                                         name="is_pregnant"
                                                         value={option.value}
-                                                        defaultChecked={option.checked(questionnaire?.is_pregnant ?? null)}
+                                                        defaultChecked={option.checked(
+                                                            questionnaire?.is_pregnant ??
+                                                                null,
+                                                        )}
                                                     />
                                                     {option.label}
                                                 </label>
                                             ))}
                                         </div>
-                                        <InputError message={errors.is_pregnant} />
+                                        <InputError
+                                            message={errors.is_pregnant}
+                                        />
                                     </div>
 
                                     <div className="flex items-center gap-3">
                                         {editable && (
-                                            <Button type="submit" disabled={processing}>
-                                                {questionnaire ? '修正して送信' : '送信する'}
+                                            <Button
+                                                type="submit"
+                                                disabled={processing}
+                                            >
+                                                {questionnaire
+                                                    ? '修正して送信'
+                                                    : '送信する'}
                                             </Button>
                                         )}
                                         <Button asChild variant="ghost">
-                                            <Link href={reservationsIndex()}>予約一覧へ戻る</Link>
+                                            <Link href={reservationsIndex()}>
+                                                予約一覧へ戻る
+                                            </Link>
                                         </Button>
                                     </div>
                                 </fieldset>

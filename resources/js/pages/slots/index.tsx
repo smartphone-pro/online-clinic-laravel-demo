@@ -12,8 +12,16 @@ export default function SlotsIndex({ days }: { days: SlotDay[] }) {
     const { errors } = usePage().props;
     const [bookingId, setBookingId] = useState<number | null>(null);
 
-    const book = (day: SlotDay, doctorName: string, slot: { id: number; time: string }) => {
-        if (!window.confirm(`${day.label} ${slot.time}〜（${doctorName}）で予約しますか？`)) {
+    const book = (
+        day: SlotDay,
+        doctorName: string,
+        slot: { id: number; time: string },
+    ) => {
+        if (
+            !window.confirm(
+                `${day.label} ${slot.time}〜（${doctorName}）で予約しますか？`,
+            )
+        ) {
             return;
         }
 

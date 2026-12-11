@@ -25,7 +25,11 @@ const navItemsByRole: Record<Role, NavItem[]> = {
         { title: '予約する', href: slotsIndex(), icon: CalendarPlus },
     ],
     doctor: [
-        { title: '担当の予約', href: doctorReservationsIndex(), icon: ClipboardList },
+        {
+            title: '担当の予約',
+            href: doctorReservationsIndex(),
+            icon: ClipboardList,
+        },
     ],
 };
 

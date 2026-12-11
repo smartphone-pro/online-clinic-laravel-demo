@@ -79,14 +79,21 @@ class Reservation extends Model
     }
 
     /**
-     * 指定した医師が担当する予約。
+     * 指定した医師が担当する、指定日時以降の予約（開始日時の昇順）。
+     *
+     * time_slots の (doctor_id, starts_at) 索引を範囲で使えるよう、EXISTS ではなく JOIN で絞り込む。
+     * 実行計画の比較は docs/explain.md を参照。
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function assignedTo(Builder $query, User $doctor): void
+    protected function forDoctorFrom(Builder $query, User $doctor, CarbonImmutable $from): void
     {
-        $query->whereHas('timeSlot', fn (Builder $slot) => $slot->where('doctor_id', $doctor->id));
+        $query->select('reservations.*')
+            ->join('time_slots', 'time_slots.id', '=', 'reservations.time_slot_id')
+            ->where('time_slots.doctor_id', $doctor->id)
+            ->where('time_slots.starts_at', '>=', $from)
+            ->orderBy('time_slots.starts_at');
     }
 
     public function isBooked(): bool

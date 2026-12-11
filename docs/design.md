@@ -5,10 +5,10 @@
 
 ## 1. 役割
 
-| 役割 | できること |
-|---|---|
+| 役割            | できること                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------------ |
 | 患者（patient） | 空き枠の確認と予約、自分の予約の取消（開始前まで）、自分の予約への問診の入力・修正（開始前まで） |
-| 医師（doctor） | 自分が担当する予約の一覧、予約の詳細と問診の閲覧（閲覧は記録される）、「診察済み」への変更 |
+| 医師（doctor）  | 自分が担当する予約の一覧、予約の詳細と問診の閲覧（閲覧は記録される）、「診察済み」への変更       |
 
 役割は `users.role` で持ち、誰が何をできるかの判断は Policy にまとめます。新規登録は患者になり、役割は一括代入の対象にしていません。
 
@@ -68,13 +68,13 @@ erDiagram
 
 ### テーブルと設計の意図
 
-| テーブル | 制約・索引 | 意図 |
-|---|---|---|
-| users | `role` は文字列＋PHP の Enum | MySQL の ENUM 型は値を増やすとテーブルの再構築が必要になるため使わない |
-| time_slots | UNIQUE(doctor_id, starts_at)、INDEX(starts_at) | 同じ医師の同じ時刻の枠を二重に作らない。UNIQUE の索引は医師別の日時順一覧にも使える |
-| reservations | UNIQUE(active_time_slot_id)、INDEX(patient_id, status) | 二重予約の防止（下記） |
-| questionnaires | UNIQUE(reservation_id) | 1予約に問診1件。自由記述は暗号化して保存（下記） |
-| access_logs | INDEX(subject_type, subject_id)、INDEX(actor_id, created_at) | 追記のみ。内容は残さず ID と操作だけを残す |
+| テーブル       | 制約・索引                                                   | 意図                                                                                |
+| -------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| users          | `role` は文字列＋PHP の Enum                                 | MySQL の ENUM 型は値を増やすとテーブルの再構築が必要になるため使わない              |
+| time_slots     | UNIQUE(doctor_id, starts_at)、INDEX(starts_at)               | 同じ医師の同じ時刻の枠を二重に作らない。UNIQUE の索引は医師別の日時順一覧にも使える |
+| reservations   | UNIQUE(active_time_slot_id)、INDEX(patient_id, status)       | 二重予約の防止（下記）                                                              |
+| questionnaires | UNIQUE(reservation_id)                                       | 1予約に問診1件。自由記述は暗号化して保存（下記）                                    |
+| access_logs    | INDEX(subject_type, subject_id)、INDEX(actor_id, created_at) | 追記のみ。内容は残さず ID と操作だけを残す                                          |
 
 外部キーはすべて `RESTRICT`（親を消しても予約や問診を連鎖削除しない）にしています。医療に関わるデータを意図せず消さないためです。
 
@@ -112,32 +112,32 @@ UNIQUE (active_time_slot_id)
 
 ### 患者
 
-| 画面 | メソッド・URL | 処理 | 入力チェック・権限 |
-|---|---|---|---|
-| 予約する（空き枠一覧） | GET /slots | 今後7日間の、開始前で有効な予約がない枠を日付・医師ごとに表示 | 患者のみ（`role:patient`） |
-| 予約する（時刻を選ぶ） | POST /reservations | `BookReservation`。成功で予約一覧へ | `StoreReservationRequest`（枠 ID の形式・存在）。空き・開始前・時間の重なりは Action がロック後に判定 |
-| 予約一覧 | GET /reservations | 自分の予約。これからの予約を日時の近い順に上へ、それ以外を新しい順に下へ | 自分の予約だけを検索 |
-| 予約の取り消し | PATCH /reservations/{id}/cancel | `CancelReservation`。開始前の「予約済み」だけ | `ReservationPolicy::cancel`（他人の予約は 404） |
-| 問診（表示） | GET /reservations/{id}/questionnaire | 入力済みなら内容を表示。開始前の予約済みだけ編集可、それ以外は読み取り専用 | `ReservationPolicy::updateQuestionnaire`（他人の予約は 404） |
-| 問診（送信） | PUT /reservations/{id}/questionnaire | `SubmitQuestionnaire`。1予約1件で、再送信は上書き | `UpsertQuestionnaireRequest`（必須・文字数・選択肢）。開始後・取消・診察済みは Action が拒否 |
+| 画面                   | メソッド・URL                        | 処理                                                                       | 入力チェック・権限                                                                                    |
+| ---------------------- | ------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| 予約する（空き枠一覧） | GET /slots                           | 今後7日間の、開始前で有効な予約がない枠を日付・医師ごとに表示              | 患者のみ（`role:patient`）                                                                            |
+| 予約する（時刻を選ぶ） | POST /reservations                   | `BookReservation`。成功で予約一覧へ                                        | `StoreReservationRequest`（枠 ID の形式・存在）。空き・開始前・時間の重なりは Action がロック後に判定 |
+| 予約一覧               | GET /reservations                    | 自分の予約。これからの予約を日時の近い順に上へ、それ以外を新しい順に下へ   | 自分の予約だけを検索                                                                                  |
+| 予約の取り消し         | PATCH /reservations/{id}/cancel      | `CancelReservation`。開始前の「予約済み」だけ                              | `ReservationPolicy::cancel`（他人の予約は 404）                                                       |
+| 問診（表示）           | GET /reservations/{id}/questionnaire | 入力済みなら内容を表示。開始前の予約済みだけ編集可、それ以外は読み取り専用 | `ReservationPolicy::updateQuestionnaire`（他人の予約は 404）                                          |
+| 問診（送信）           | PUT /reservations/{id}/questionnaire | `SubmitQuestionnaire`。1予約1件で、再送信は上書き                          | `UpsertQuestionnaireRequest`（必須・文字数・選択肢）。開始後・取消・診察済みは Action が拒否          |
 
 ### 医師
 
-| 画面 | メソッド・URL | 処理 | 入力チェック・権限 |
-|---|---|---|---|
-| 担当の予約 | GET /doctor/reservations | 本日以降の自分の担当予約（取り消し済みを除く）を日付ごとに時刻順で表示。問診の有無を表示 | 医師のみ（`role:doctor`）。自分の担当だけを検索 |
-| 予約の詳細 | GET /doctor/reservations/{id} | 予約と問診を表示。問診がある場合は閲覧を `access_logs` に記録 | `ReservationPolicy::viewAsDoctor`（担当外は 404） |
-| 診察済みにする | PATCH /doctor/reservations/{id}/complete | `CompleteConsultation`。開始時刻を過ぎた「予約済み」だけ。操作を `access_logs` に記録 | `ReservationPolicy::complete`（担当外は 404） |
+| 画面           | メソッド・URL                            | 処理                                                                                     | 入力チェック・権限                                |
+| -------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| 担当の予約     | GET /doctor/reservations                 | 本日以降の自分の担当予約（取り消し済みを除く）を日付ごとに時刻順で表示。問診の有無を表示 | 医師のみ（`role:doctor`）。自分の担当だけを検索   |
+| 予約の詳細     | GET /doctor/reservations/{id}            | 予約と問診を表示。問診がある場合は閲覧を `access_logs` に記録                            | `ReservationPolicy::viewAsDoctor`（担当外は 404） |
+| 診察済みにする | PATCH /doctor/reservations/{id}/complete | `CompleteConsultation`。開始時刻を過ぎた「予約済み」だけ。操作を `access_logs` に記録    | `ReservationPolicy::complete`（担当外は 404）     |
 
 ### 問診の項目
 
-| 項目 | 必須 | 形式 | 保存 |
-|---|---|---|---|
-| 今日はどうされましたか | ○ | 1000文字まで | 暗号化 |
-| 症状はいつからですか | ○ | 今日から / 1週間以内 / 1か月以内 / 1か月より前から | 平文（選択肢） |
-| アレルギー | | 500文字まで | 暗号化 |
-| 服用中の薬 | | 500文字まで | 暗号化 |
-| 妊娠の可能性 | | 該当しない・答えない / いいえ / はい | 平文（真偽値） |
+| 項目                   | 必須 | 形式                                               | 保存           |
+| ---------------------- | ---- | -------------------------------------------------- | -------------- |
+| 今日はどうされましたか | ○    | 1000文字まで                                       | 暗号化         |
+| 症状はいつからですか   | ○    | 今日から / 1週間以内 / 1か月以内 / 1か月より前から | 平文（選択肢） |
+| アレルギー             |      | 500文字まで                                        | 暗号化         |
+| 服用中の薬             |      | 500文字まで                                        | 暗号化         |
+| 妊娠の可能性           |      | 該当しない・答えない / いいえ / はい               | 平文（真偽値） |
 
 ### 権限の考え方
 
@@ -153,9 +153,9 @@ UNIQUE (active_time_slot_id)
 
 ### アクセス記録（access_logs）
 
-| 操作 | action | 記録する内容 |
-|---|---|---|
-| 医師が問診を表示 | `questionnaire.viewed` | 医師 ID、予約 ID、IP アドレス、日時 |
-| 医師が診察済みにした | `consultation.completed` | 同上 |
+| 操作                 | action                   | 記録する内容                        |
+| -------------------- | ------------------------ | ----------------------------------- |
+| 医師が問診を表示     | `questionnaire.viewed`   | 医師 ID、予約 ID、IP アドレス、日時 |
+| 医師が診察済みにした | `consultation.completed` | 同上                                |
 
 症状などの内容は記録しません。記録はアプリから更新・削除できません（モデルで拒否）。
