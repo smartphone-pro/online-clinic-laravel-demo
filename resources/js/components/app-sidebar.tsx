@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { CalendarCheck, CalendarPlus, LayoutGrid } from 'lucide-react';
+import { CalendarCheck, CalendarPlus, ClipboardList } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -13,6 +13,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
+import { index as doctorReservationsIndex } from '@/routes/doctor/reservations';
 import { index as reservationsIndex } from '@/routes/reservations';
 import { index as slotsIndex } from '@/routes/slots';
 import type { NavItem, Role } from '@/types';
@@ -23,7 +24,9 @@ const navItemsByRole: Record<Role, NavItem[]> = {
         { title: '予約一覧', href: reservationsIndex(), icon: CalendarCheck },
         { title: '予約する', href: slotsIndex(), icon: CalendarPlus },
     ],
-    doctor: [{ title: 'ダッシュボード', href: dashboard(), icon: LayoutGrid }],
+    doctor: [
+        { title: '担当の予約', href: doctorReservationsIndex(), icon: ClipboardList },
+    ],
 };
 
 export function AppSidebar() {

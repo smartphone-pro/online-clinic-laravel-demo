@@ -25,7 +25,7 @@ class DemoSeederTest extends TestCase
 
         $this->assertSame(1, Reservation::where('status', ReservationStatus::Completed)->count());
         $this->assertSame(1, Reservation::where('status', ReservationStatus::Cancelled)->count());
-        $this->assertSame(3, Reservation::query()->where('status', ReservationStatus::Booked)->count());
+        $this->assertSame(4, Reservation::query()->where('status', ReservationStatus::Booked)->count());
     }
 
     public function test_questionnaire_free_text_is_encrypted_at_rest(): void

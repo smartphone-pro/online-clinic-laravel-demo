@@ -108,7 +108,7 @@ UNIQUE (active_time_slot_id)
 ## 3. 画面と API
 
 画面は Inertia + React（TypeScript）です。URL はサーバー側のルートで、すべてログインが必要です。
-入口の `/dashboard` は役割で振り分けます（患者は予約一覧へ）。
+入口の `/dashboard` は役割で振り分けます（患者は予約一覧へ、医師は担当の予約へ）。
 
 ### 患者
 
@@ -120,6 +120,14 @@ UNIQUE (active_time_slot_id)
 | 予約の取り消し | PATCH /reservations/{id}/cancel | `CancelReservation`。開始前の「予約済み」だけ | `ReservationPolicy::cancel`（他人の予約は 404） |
 | 問診（表示） | GET /reservations/{id}/questionnaire | 入力済みなら内容を表示。開始前の予約済みだけ編集可、それ以外は読み取り専用 | `ReservationPolicy::updateQuestionnaire`（他人の予約は 404） |
 | 問診（送信） | PUT /reservations/{id}/questionnaire | `SubmitQuestionnaire`。1予約1件で、再送信は上書き | `UpsertQuestionnaireRequest`（必須・文字数・選択肢）。開始後・取消・診察済みは Action が拒否 |
+
+### 医師
+
+| 画面 | メソッド・URL | 処理 | 入力チェック・権限 |
+|---|---|---|---|
+| 担当の予約 | GET /doctor/reservations | 本日以降の自分の担当予約（取り消し済みを除く）を日付ごとに時刻順で表示。問診の有無を表示 | 医師のみ（`role:doctor`）。自分の担当だけを検索 |
+| 予約の詳細 | GET /doctor/reservations/{id} | 予約と問診を表示。問診がある場合は閲覧を `access_logs` に記録 | `ReservationPolicy::viewAsDoctor`（担当外は 404） |
+| 診察済みにする | PATCH /doctor/reservations/{id}/complete | `CompleteConsultation`。開始時刻を過ぎた「予約済み」だけ。操作を `access_logs` に記録 | `ReservationPolicy::complete`（担当外は 404） |
 
 ### 問診の項目
 
@@ -143,4 +151,11 @@ UNIQUE (active_time_slot_id)
 アプリのログには予約 ID・利用者 ID などの ID だけを書き、氏名や症状は書きません（例: `reservation.booked`, `questionnaire.submitted`）。
 入力エラーで画面に戻すときも、問診の自由記述はセッション（old input）に保存しません（`bootstrap/app.php` の `dontFlash`）。
 
-（医師側の画面は実装に合わせて追記）
+### アクセス記録（access_logs）
+
+| 操作 | action | 記録する内容 |
+|---|---|---|
+| 医師が問診を表示 | `questionnaire.viewed` | 医師 ID、予約 ID、IP アドレス、日時 |
+| 医師が診察済みにした | `consultation.completed` | 同上 |
+
+症状などの内容は記録しません。記録はアプリから更新・削除できません（モデルで拒否）。

@@ -34,3 +34,35 @@ export type QuestionnaireAnswers = {
 };
 
 export type Option = { value: string; label: string };
+
+export type DoctorDay = {
+    date: string;
+    label: string;
+    reservations: {
+        id: number;
+        time: string;
+        patient: string;
+        status: ReservationStatus;
+        status_label: string;
+        has_questionnaire: boolean;
+    }[];
+};
+
+export type DoctorReservationDetail = {
+    id: number;
+    date: string;
+    time: string;
+    patient: string;
+    status: ReservationStatus;
+    status_label: string;
+    can_complete: boolean;
+};
+
+export type DoctorQuestionnaireView = {
+    chief_complaint: string;
+    symptom_onset: string;
+    allergies: string | null;
+    current_medications: string | null;
+    is_pregnant: string;
+    submitted_at: string;
+};

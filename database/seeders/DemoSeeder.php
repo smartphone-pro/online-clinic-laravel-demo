@@ -63,6 +63,15 @@ class DemoSeeder extends Seeder
         $other = $this->reserve($patient2, $otherSlot);
         $this->questionnaire($other, $otherSlot, '（デモ）腹痛と吐き気があります。', SymptomOnset::Today);
         $this->reserve($patient2, $slot($doctorA, 1, '11:00'), ReservationStatus::Cancelled);
+
+        // 医師側のデモ用: 開始時刻を過ぎた「予約済み」（診察済みにできる状態）。起動した時刻の1時間前に枠を作る
+        $startsAt = now()->startOfHour()->subHour();
+        $ongoingSlot = TimeSlot::firstOrCreate(
+            ['doctor_id' => $doctorA->id, 'starts_at' => $startsAt],
+            ['ends_at' => $startsAt->addMinutes(30)],
+        );
+        $ongoing = $this->reserve($patient2, $ongoingSlot);
+        $this->questionnaire($ongoing, $ongoingSlot, '（デモ）昨日から熱があり、関節が痛みます。', SymptomOnset::Today);
     }
 
     private function reserve(User $patient, TimeSlot $slot, ReservationStatus $status = ReservationStatus::Booked): Reservation

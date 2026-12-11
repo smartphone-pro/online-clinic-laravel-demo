@@ -23,10 +23,10 @@ class DashboardTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('reservations.index'));
     }
 
-    public function test_doctors_can_visit_the_dashboard(): void
+    public function test_doctors_are_sent_to_their_assigned_reservations(): void
     {
         $this->actingAs(User::factory()->doctor()->create());
 
-        $this->get(route('dashboard'))->assertOk();
+        $this->get(route('dashboard'))->assertRedirect(route('doctor.reservations.index'));
     }
 }

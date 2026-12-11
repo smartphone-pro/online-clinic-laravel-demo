@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Doctor\ReservationController as DoctorReservationController;
 use App\Http\Controllers\QuestionnaireController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SlotController;
@@ -25,6 +26,17 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('reservations/{reservation}/questionnaire', [QuestionnaireController::class, 'update'])
             ->can('updateQuestionnaire', 'reservation')
             ->name('reservations.questionnaire.update');
+    });
+
+    // 医師向け
+    Route::middleware('role:doctor')->prefix('doctor')->name('doctor.')->group(function () {
+        Route::get('reservations', [DoctorReservationController::class, 'index'])->name('reservations.index');
+        Route::get('reservations/{reservation}', [DoctorReservationController::class, 'show'])
+            ->can('viewAsDoctor', 'reservation')
+            ->name('reservations.show');
+        Route::patch('reservations/{reservation}/complete', [DoctorReservationController::class, 'complete'])
+            ->can('complete', 'reservation')
+            ->name('reservations.complete');
     });
 });
 

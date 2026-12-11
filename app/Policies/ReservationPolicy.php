@@ -26,6 +26,29 @@ class ReservationPolicy
         return $this->ownedByPatient($user, $reservation);
     }
 
+    /**
+     * 医師として予約の詳細（問診を含む）を見る。担当医のみ。
+     */
+    public function viewAsDoctor(User $user, Reservation $reservation): Response
+    {
+        return $this->assignedToDoctor($user, $reservation);
+    }
+
+    /**
+     * 診察済みにする。担当医のみ（状態による可否は CompleteConsultation が判断）。
+     */
+    public function complete(User $user, Reservation $reservation): Response
+    {
+        return $this->assignedToDoctor($user, $reservation);
+    }
+
+    private function assignedToDoctor(User $user, Reservation $reservation): Response
+    {
+        return $user->isDoctor() && $reservation->timeSlot()->where('doctor_id', $user->id)->exists()
+            ? Response::allow()
+            : Response::denyAsNotFound();
+    }
+
     private function ownedByPatient(User $user, Reservation $reservation): Response
     {
         return $user->isPatient() && $reservation->patient_id === $user->id
