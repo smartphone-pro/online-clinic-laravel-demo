@@ -1,7 +1,6 @@
-import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { Link, usePage } from '@inertiajs/react';
+import { CalendarCheck, CalendarPlus, LayoutGrid } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -14,30 +13,23 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
-import type { NavItem } from '@/types';
+import { index as reservationsIndex } from '@/routes/reservations';
+import { index as slotsIndex } from '@/routes/slots';
+import type { NavItem, Role } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
+// 役割ごとのメニュー（表示の出し分けだけで、権限の判断はサーバー側で行う）
+const navItemsByRole: Record<Role, NavItem[]> = {
+    patient: [
+        { title: '予約一覧', href: reservationsIndex(), icon: CalendarCheck },
+        { title: '予約する', href: slotsIndex(), icon: CalendarPlus },
+    ],
+    doctor: [{ title: 'ダッシュボード', href: dashboard(), icon: LayoutGrid }],
+};
 
 export function AppSidebar() {
+    const { auth } = usePage().props;
+    const mainNavItems = navItemsByRole[auth.user.role] ?? [];
+
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -57,7 +49,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
