@@ -7,7 +7,8 @@ use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\SlotController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+// トップは役割ごとの画面へ（未ログインならログイン画面へ）
+Route::redirect('/', '/dashboard')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');

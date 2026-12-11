@@ -65,7 +65,8 @@ class DemoSeeder extends Seeder
         $this->reserve($patient2, $slot($doctorA, 1, '11:00'), ReservationStatus::Cancelled);
 
         // 医師側のデモ用: 開始時刻を過ぎた「予約済み」（診察済みにできる状態）。起動した時刻の1時間前に枠を作る
-        $startsAt = now()->startOfHour()->subHour();
+        // （0時台に起動したときは本日0:00。医師の一覧は本日以降を表示するため、前日にはしない）
+        $startsAt = now()->startOfHour()->subHour()->max(today());
         $ongoingSlot = TimeSlot::firstOrCreate(
             ['doctor_id' => $doctorA->id, 'starts_at' => $startsAt],
             ['ends_at' => $startsAt->addMinutes(30)],

@@ -108,7 +108,7 @@ UNIQUE (active_time_slot_id)
 ## 3. 画面と API
 
 画面は Inertia + React（TypeScript）です。URL はサーバー側のルートで、すべてログインが必要です。
-入口の `/dashboard` は役割で振り分けます（患者は予約一覧へ、医師は担当の予約へ）。
+トップ `/` は `/dashboard` へ転送し、`/dashboard` は役割で振り分けます（患者は予約一覧へ、医師は担当の予約へ）。
 
 ### 患者
 
@@ -123,11 +123,11 @@ UNIQUE (active_time_slot_id)
 
 ### 医師
 
-| 画面           | メソッド・URL                            | 処理                                                                                     | 入力チェック・権限                                |
-| -------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 担当の予約     | GET /doctor/reservations                 | 本日以降の自分の担当予約（取り消し済みを除く）を日付ごとに時刻順で表示。問診の有無を表示 | 医師のみ（`role:doctor`）。自分の担当だけを検索   |
-| 予約の詳細     | GET /doctor/reservations/{id}            | 予約と問診を表示。問診がある場合は閲覧を `access_logs` に記録                            | `ReservationPolicy::viewAsDoctor`（担当外は 404） |
-| 診察済みにする | PATCH /doctor/reservations/{id}/complete | `CompleteConsultation`。開始時刻を過ぎた「予約済み」だけ。操作を `access_logs` に記録    | `ReservationPolicy::complete`（担当外は 404）     |
+| 画面           | メソッド・URL                            | 処理                                                                                     | 入力チェック・権限                                                                     |
+| -------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 担当の予約     | GET /doctor/reservations                 | 本日以降の自分の担当予約（取り消し済みを除く）を日付ごとに時刻順で表示。問診の有無を表示 | 医師のみ（`role:doctor`）。自分の担当だけを検索（実行計画は [explain.md](explain.md)） |
+| 予約の詳細     | GET /doctor/reservations/{id}            | 予約と問診を表示。問診がある場合は閲覧を `access_logs` に記録                            | `ReservationPolicy::viewAsDoctor`（担当外は 404）                                      |
+| 診察済みにする | PATCH /doctor/reservations/{id}/complete | `CompleteConsultation`。開始時刻を過ぎた「予約済み」だけ。操作を `access_logs` に記録    | `ReservationPolicy::complete`（担当外は 404）                                          |
 
 ### 問診の項目
 
